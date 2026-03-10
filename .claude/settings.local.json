@@ -6,7 +6,30 @@
       "Bash(ls:*)",
       "Bash(find /c/Users/live6/Documents/Study/open-webui/backend -type f -name \"*.py\" | xargs grep -l \"/api/config\" 2>/dev/null)",
       "Bash(grep:*)",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "Bash(cd C:/Users/live6/Documents/Projects/open-webui/backend && python -m venv venv)",
+      "Bash(cd C:/Users/live6/Documents/Projects/open-webui/backend && source venv/Scripts/activate && pip install -r requirements.txt)",
+      "Bash(cd C:/Users/live6/Documents/Projects/open-webui/backend && source venv/Scripts/activate && python --version)",
+      "Bash(py -3.11 --version 2>/dev/null || py --list 2>/dev/null || echo \"py launcher not found\")",
+      "Bash(curl -L -o /tmp/python311.exe \"https://www.python.org/ftp/python/3.11.11/python-3.11.11-amd64.exe\")",
+      "WebFetch(domain:www.python.org)",
+      "Bash(curl -L -o /tmp/python311.exe \"https://www.python.org/ftp/python/3.11.15/python-3.11.15-amd64.exe\" 2>&1 | tail -5)",
+      "Bash(curl -L -o /tmp/python311.exe \"https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe\" 2>&1 | tail -3)",
+      "Bash(/tmp/python311.exe /quiet InstallAllUsers=0 PrependPath=0 Include_launcher=1 Include_test=0)",
+      "Bash(py -3.11 --version)",
+      "Bash(rm -rf C:/Users/live6/Documents/Projects/open-webui/backend/venv && py -3.11 -m venv C:/Users/live6/Documents/Projects/open-webui/backend/venv)",
+      "Bash(cd C:/Users/live6/Documents/Projects/open-webui/backend && source venv/Scripts/activate && python --version && pip install -r requirements.txt 2>&1 | tail -20)",
+      "Bash(cd C:/Users/live6/Documents/Projects/open-webui && npm install --legacy-peer-deps)",
+      "Bash(nvm --version 2>/dev/null || echo \"nvm not found\")",
+      "Bash(nvm version:*)",
+      "Bash(nvm list:*)",
+      "Read(//c/Users/live6/AppData/Roaming/nvm/**)",
+      "Read(//c/Program Files/nvm/**)",
+      "WebFetch(domain:github.com)",
+      "Bash(curl -L -o /tmp/nvm-setup.exe \"https://github.com/coreybutler/nvm-windows/releases/download/1.2.2/nvm-setup.exe\" 2>&1 | tail -3)",
+      "Bash(cmd.exe /c start \"\" \"C:\\\\\\\\tmp\\\\\\\\nvm-setup.exe\")",
+      "Bash(cmd.exe /c start \"\" \"C:\\\\Users\\\\live6\\\\AppData\\\\Local\\\\Temp\\\\nvm-setup.exe\" 2>&1; cp /tmp/nvm-setup.exe \"$USERPROFILE/Desktop/nvm-setup.exe\" 2>/dev/null)",
+      "Bash(node --version && npm --version)"
     ]
   }
 }
