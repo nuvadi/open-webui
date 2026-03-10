@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(head:*)",
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "Bash(find /c/Users/live6/Documents/Study/open-webui/backend -type f -name \"*.py\" | xargs grep -l \"/api/config\" 2>/dev/null)",
+      "Bash(grep:*)",
+      "Bash(cd:*)"
+    ]
+  }
+}
