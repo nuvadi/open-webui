@@ -1,6 +1,8 @@
 import logging
 import copy
-from fastapi import APIRouter, Depends, Request, HTTPException
+import shutil
+from pathlib import Path
+from fastapi import APIRouter, Depends, Request, HTTPException, UploadFile, File
 from pydantic import BaseModel, ConfigDict
 import aiohttp
 
@@ -8,7 +10,7 @@ from typing import Optional
 
 from open_webui.env import AIOHTTP_CLIENT_TIMEOUT
 from open_webui.utils.auth import get_admin_user, get_verified_user
-from open_webui.config import get_config, save_config
+from open_webui.config import get_config, save_config, STATIC_DIR
 from open_webui.config import BannerModel
 
 from open_webui.utils.tools import (
@@ -592,3 +594,87 @@ async def get_banners(
     user=Depends(get_verified_user),
 ):
     return request.app.state.config.BANNERS
+
+
+############################
+# Branding
+############################
+
+
+class BrandingConfigForm(BaseModel):
+    name: str = ""
+    logo_url: str = ""
+    logo_dark_url: str = ""
+    favicon_url: str = ""
+    primary_color: str = ""
+    login_footer: str = ""
+
+
+@router.get("/branding", response_model=BrandingConfigForm)
+async def get_branding(
+    request: Request,
+    user=Depends(get_admin_user),
+):
+    return {
+        "name": request.app.state.config.BRANDING_NAME,
+        "logo_url": request.app.state.config.BRANDING_LOGO_URL,
+        "logo_dark_url": request.app.state.config.BRANDING_LOGO_DARK_URL,
+        "favicon_url": request.app.state.config.BRANDING_FAVICON_URL,
+        "primary_color": request.app.state.config.BRANDING_PRIMARY_COLOR,
+        "login_footer": request.app.state.config.BRANDING_LOGIN_FOOTER,
+    }
+
+
+@router.post("/branding", response_model=BrandingConfigForm)
+async def set_branding(
+    request: Request,
+    form_data: BrandingConfigForm,
+    user=Depends(get_admin_user),
+):
+    request.app.state.config.BRANDING_NAME = form_data.name
+    request.app.state.config.BRANDING_LOGO_URL = form_data.logo_url
+    request.app.state.config.BRANDING_LOGO_DARK_URL = form_data.logo_dark_url
+    request.app.state.config.BRANDING_FAVICON_URL = form_data.favicon_url
+    request.app.state.config.BRANDING_PRIMARY_COLOR = form_data.primary_color
+    request.app.state.config.BRANDING_LOGIN_FOOTER = form_data.login_footer
+
+    if form_data.name:
+        request.app.state.WEBUI_NAME = form_data.name
+
+    return {
+        "name": request.app.state.config.BRANDING_NAME,
+        "logo_url": request.app.state.config.BRANDING_LOGO_URL,
+        "logo_dark_url": request.app.state.config.BRANDING_LOGO_DARK_URL,
+        "favicon_url": request.app.state.config.BRANDING_FAVICON_URL,
+        "primary_color": request.app.state.config.BRANDING_PRIMARY_COLOR,
+        "login_footer": request.app.state.config.BRANDING_LOGIN_FOOTER,
+    }
+
+
+ALLOWED_BRANDING_TYPES = {"logo", "logo_dark", "favicon"}
+
+
+@router.post("/branding/logo/{type}")
+async def upload_branding_logo(
+    request: Request,
+    type: str,
+    file: UploadFile = File(...),
+    user=Depends(get_admin_user),
+):
+    if type not in ALLOWED_BRANDING_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid type. Must be one of: {', '.join(ALLOWED_BRANDING_TYPES)}",
+        )
+
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="File must be an image")
+
+    filename = f"branding-{type}.png"
+    filepath = Path(STATIC_DIR) / filename
+
+    with open(filepath, "wb") as f:
+        shutil.copyfileobj(file.file, f)
+
+    url = f"/static/{filename}"
+    return {"url": url}

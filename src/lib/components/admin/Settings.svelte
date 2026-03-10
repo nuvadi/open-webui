@@ -9,6 +9,7 @@
 	import Database from './Settings/Database.svelte';
 
 	import General from './Settings/General.svelte';
+	import Branding from './Settings/Branding.svelte';
 	import Pipelines from './Settings/Pipelines.svelte';
 	import Audio from './Settings/Audio.svelte';
 	import Images from './Settings/Images.svelte';
@@ -37,6 +38,7 @@
 		const tabFromPath = pathParts[pathParts.length - 1];
 		selectedTab = [
 			'general',
+			'branding',
 			'connections',
 			'models',
 			'evaluations',
@@ -92,6 +94,21 @@
 				'webhook',
 				'community',
 				'channels'
+			]
+		},
+		{
+			id: 'branding',
+			title: 'Branding',
+			route: '/admin/settings/branding',
+			keywords: [
+				'branding',
+				'logo',
+				'favicon',
+				'name',
+				'color',
+				'theme',
+				'white-label',
+				'custom'
 			]
 		},
 		{
@@ -308,6 +325,7 @@
 		</div>
 
 		<!-- {$i18n.t('General')} -->
+		<!-- {$i18n.t('Branding')} -->
 		<!-- {$i18n.t('Connections')} -->
 		<!-- {$i18n.t('Models')} -->
 		<!-- {$i18n.t('Evaluations')} -->
@@ -342,6 +360,20 @@
 								fill-rule="evenodd"
 								d="M6.955 1.45A.5.5 0 0 1 7.452 1h1.096a.5.5 0 0 1 .497.45l.17 1.699c.484.12.94.312 1.356.562l1.321-1.081a.5.5 0 0 1 .67.033l.774.775a.5.5 0 0 1 .034.67l-1.08 1.32c.25.417.44.873.561 1.357l1.699.17a.5.5 0 0 1 .45.497v1.096a.5.5 0 0 1-.45.497l-1.699.17c-.12.484-.312.94-.562 1.356l1.082 1.322a.5.5 0 0 1-.034.67l-.774.774a.5.5 0 0 1-.67.033l-1.322-1.08c-.416.25-.872.44-1.356.561l-.17 1.699a.5.5 0 0 1-.497.45H7.452a.5.5 0 0 1-.497-.45l-.17-1.699a4.973 4.973 0 0 1-1.356-.562L4.108 13.37a.5.5 0 0 1-.67-.033l-.774-.775a.5.5 0 0 1-.034-.67l1.08-1.32a4.971 4.971 0 0 1-.561-1.357l-1.699-.17A.5.5 0 0 1 1 8.548V7.452a.5.5 0 0 1 .45-.497l1.699-.17c.12-.484.312-.94.562-1.356L2.629 4.107a.5.5 0 0 1 .034-.67l.774-.774a.5.5 0 0 1 .67-.033L5.43 3.71a4.97 4.97 0 0 1 1.356-.561l.17-1.699ZM6 8c0 .538.212 1.026.558 1.385l.057.057a2 2 0 0 0 2.828-2.828l-.058-.056A2 2 0 0 0 6 8Z"
 								clip-rule="evenodd"
+							/>
+						</svg>
+					{:else if tab.id === 'branding'}
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							viewBox="0 0 16 16"
+							fill="currentColor"
+							class="w-4 h-4"
+						>
+							<path
+								d="M11.134 1.535C9.722 2.562 8.16 4.057 6.889 5.312 5.8 6.387 5.041 7.401 4.575 7.484c-.464.083-1.19-.04-2.091-.292-.893-.249-1.538-.435-1.538-.435L.5 8.13s.4.163 1.03.392c.629.229 1.5.532 2.063.588.577.058 1.25-.072 1.889-.378.637-.306 1.244-.765 1.805-1.317 1.139-1.122 2.542-2.463 3.735-3.395C12.216 3.088 13 2.625 13 2.625s-.146-.023-.453.01a7.75 7.75 0 0 0-.513.075c-.325.062-.9.24-.9.24s.762-.657.9-.758c.138-.1.1-.657.1-.657Z"
+							/>
+							<path
+								d="M13.5 5.5c-.774 0-2.56.6-3.98 1.592-1.418.993-2.347 1.86-3.072 2.986-.467.724-.873 1.647-.744 2.334.13.688.677 1.163 1.258 1.433.582.27 1.2.367 1.603.358.403-.008.594-.064.594-.064s-.239.042-.477-.117c-.238-.159-.536-.564-.67-1.044-.133-.48-.067-.93.053-1.287.12-.358.294-.663.627-1.027.332-.364.826-.782 1.482-1.24 1.31-.916 3.325-2.424 3.325-2.424v-1.5Z"
 							/>
 						</svg>
 					{:else if tab.id === 'connections'}
@@ -508,6 +540,15 @@
 	>
 		{#if selectedTab === 'general'}
 			<General
+				saveHandler={async () => {
+					toast.success($i18n.t('Settings saved successfully!'));
+
+					await tick();
+					await config.set(await getBackendConfig());
+				}}
+			/>
+		{:else if selectedTab === 'branding'}
+			<Branding
 				saveHandler={async () => {
 					toast.success($i18n.t('Settings saved successfully!'));
 

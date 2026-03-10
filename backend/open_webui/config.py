@@ -1851,6 +1851,29 @@ except Exception as e:
 
 WEBUI_BANNERS = PersistentConfig("WEBUI_BANNERS", "ui.banners", banners)
 
+####################################
+# BRANDING
+####################################
+
+BRANDING_NAME = PersistentConfig(
+    "BRANDING_NAME", "branding.name", os.environ.get("BRANDING_NAME", "")
+)
+BRANDING_LOGO_URL = PersistentConfig(
+    "BRANDING_LOGO_URL", "branding.logo_url", ""
+)
+BRANDING_LOGO_DARK_URL = PersistentConfig(
+    "BRANDING_LOGO_DARK_URL", "branding.logo_dark_url", ""
+)
+BRANDING_FAVICON_URL = PersistentConfig(
+    "BRANDING_FAVICON_URL", "branding.favicon_url", ""
+)
+BRANDING_PRIMARY_COLOR = PersistentConfig(
+    "BRANDING_PRIMARY_COLOR", "branding.primary_color", ""
+)
+BRANDING_LOGIN_FOOTER = PersistentConfig(
+    "BRANDING_LOGIN_FOOTER", "branding.login_footer", ""
+)
+
 
 SHOW_ADMIN_DETAILS = PersistentConfig(
     "SHOW_ADMIN_DETAILS",

@@ -368,6 +368,12 @@ from open_webui.config import (
     WEBUI_AUTH,
     WEBUI_NAME,
     WEBUI_BANNERS,
+    BRANDING_NAME,
+    BRANDING_LOGO_URL,
+    BRANDING_LOGO_DARK_URL,
+    BRANDING_FAVICON_URL,
+    BRANDING_PRIMARY_COLOR,
+    BRANDING_LOGIN_FOOTER,
     WEBHOOK_URL,
     ADMIN_EMAIL,
     SHOW_ADMIN_DETAILS,
@@ -859,6 +865,13 @@ app.state.config.RESPONSE_WATERMARK = RESPONSE_WATERMARK
 app.state.config.USER_PERMISSIONS = USER_PERMISSIONS
 app.state.config.WEBHOOK_URL = WEBHOOK_URL
 app.state.config.BANNERS = WEBUI_BANNERS
+
+app.state.config.BRANDING_NAME = BRANDING_NAME
+app.state.config.BRANDING_LOGO_URL = BRANDING_LOGO_URL
+app.state.config.BRANDING_LOGO_DARK_URL = BRANDING_LOGO_DARK_URL
+app.state.config.BRANDING_FAVICON_URL = BRANDING_FAVICON_URL
+app.state.config.BRANDING_PRIMARY_COLOR = BRANDING_PRIMARY_COLOR
+app.state.config.BRANDING_LOGIN_FOOTER = BRANDING_LOGIN_FOOTER
 
 
 app.state.config.ENABLE_FOLDERS = ENABLE_FOLDERS
@@ -2129,7 +2142,15 @@ async def get_app_config(request: Request):
     return {
         **({"onboarding": True} if onboarding else {}),
         "status": True,
-        "name": app.state.WEBUI_NAME,
+        "name": app.state.config.BRANDING_NAME or app.state.WEBUI_NAME,
+        "branding": {
+            "name": app.state.config.BRANDING_NAME,
+            "logo_url": app.state.config.BRANDING_LOGO_URL,
+            "logo_dark_url": app.state.config.BRANDING_LOGO_DARK_URL,
+            "favicon_url": app.state.config.BRANDING_FAVICON_URL,
+            "primary_color": app.state.config.BRANDING_PRIMARY_COLOR,
+            "login_footer": app.state.config.BRANDING_LOGIN_FOOTER,
+        },
         "version": VERSION,
         "default_locale": str(DEFAULT_LOCALE),
         "oauth": {
@@ -2551,10 +2572,11 @@ async def get_manifest_json():
     if app.state.EXTERNAL_PWA_MANIFEST_URL:
         return requests.get(app.state.EXTERNAL_PWA_MANIFEST_URL).json()
     else:
+        _name = app.state.config.BRANDING_NAME or app.state.WEBUI_NAME
         return {
-            "name": app.state.WEBUI_NAME,
-            "short_name": app.state.WEBUI_NAME,
-            "description": f"{app.state.WEBUI_NAME} is an open, extensible, user-friendly interface for AI that adapts to your workflow.",
+            "name": _name,
+            "short_name": _name,
+            "description": f"{_name} is an open, extensible, user-friendly interface for AI that adapts to your workflow.",
             "start_url": "/",
             "display": "standalone",
             "background_color": "#343541",
@@ -2582,10 +2604,11 @@ async def get_manifest_json():
 
 @app.get("/opensearch.xml")
 async def get_opensearch_xml():
+    _name = app.state.config.BRANDING_NAME or app.state.WEBUI_NAME
     xml_content = rf"""
     <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">
-    <ShortName>{app.state.WEBUI_NAME}</ShortName>
-    <Description>Search {app.state.WEBUI_NAME}</Description>
+    <ShortName>{_name}</ShortName>
+    <Description>Search {_name}</Description>
     <InputEncoding>UTF-8</InputEncoding>
     <Image width="16" height="16" type="image/x-icon">{app.state.config.WEBUI_URL}/static/favicon.png</Image>
     <Url type="text/html" method="get" template="{app.state.config.WEBUI_URL}/?q={"{searchTerms}"}"/>
